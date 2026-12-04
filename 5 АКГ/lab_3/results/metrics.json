@@ -1,0 +1,137 @@
+{
+  "scene": {
+    "observer_mm": [
+      0.0,
+      0.0,
+      -3500.0
+    ],
+    "screen_center_mm": [
+      0.0,
+      0.0,
+      -2500.0
+    ],
+    "screen_width_mm": 400.0,
+    "screen_height_mm": 400.0,
+    "resolution_px": [
+      600,
+      600
+    ],
+    "sphere_center_mm": [
+      0.0,
+      0.0,
+      1000.0
+    ],
+    "sphere_radius_mm": 650.0,
+    "light_positions_mm": [
+      [
+        -1800.0,
+        -1000.0,
+        -400.0
+      ],
+      [
+        1800.0,
+        1200.0,
+        -200.0
+      ]
+    ],
+    "light_directions": [
+      [
+        0.7228973960122489,
+        0.4016096644512494,
+        0.5622535302317492
+      ],
+      [
+        -0.7276068751089989,
+        -0.48507125007266594,
+        0.48507125007266594
+      ]
+    ],
+    "light_intensities_W_per_sr": [
+      1800.0,
+      1250.0
+    ]
+  },
+  "reflectance_rgb_D65": [
+    0.2998481619047184,
+    0.16933714051229562,
+    0.5855671306132567
+  ],
+  "variants": [
+    {
+      "variant": "white",
+      "sphere_pixel_count": 150644,
+      "normalization_max_rgb_image_1": 5.644499262303743,
+      "normalization_max_rgb_image_2": 5.644499262303745,
+      "Y_spectral_min": 0.0,
+      "Y_spectral_max": 9.684977108514314,
+      "Y_rgb_min": 0.0,
+      "Y_rgb_max": 9.685000377685792,
+      "mean_abs_monitor_difference": 0.0,
+      "max_abs_monitor_difference": 0.0,
+      "points": [
+        {
+          "point": "center",
+          "x_mm": 0.0,
+          "y_mm": 0.0,
+          "z_mm": 350.0,
+          "Y_spectral": 3.354149357078831,
+          "Y_rgb": 3.354157415773827
+        },
+        {
+          "point": "upper_left",
+          "x_mm": -292.5,
+          "y_mm": 227.49999999999997,
+          "z_mm": 465.970506432463,
+          "Y_spectral": 3.1764590803184345,
+          "Y_rgb": 3.176466712093937
+        },
+        {
+          "point": "lower_right",
+          "x_mm": 260.0,
+          "y_mm": -195.0,
+          "z_mm": 437.0834875401149,
+          "Y_spectral": 1.9514223789612206,
+          "Y_rgb": 1.9514270674577916
+        }
+      ]
+    },
+    {
+      "variant": "colored",
+      "sphere_pixel_count": 150644,
+      "normalization_max_rgb_image_1": 14.313098911834825,
+      "normalization_max_rgb_image_2": 12.923662168224004,
+      "Y_spectral_min": 0.0,
+      "Y_spectral_max": 16.702244894953143,
+      "Y_rgb_min": 0.0,
+      "Y_rgb_max": 15.861987448818628,
+      "mean_abs_monitor_difference": 0.003534125297003731,
+      "max_abs_monitor_difference": 0.027450980392156862,
+      "points": [
+        {
+          "point": "center",
+          "x_mm": 0.0,
+          "y_mm": 0.0,
+          "z_mm": 350.0,
+          "Y_spectral": 4.793532071274672,
+          "Y_rgb": 4.508861468045101
+        },
+        {
+          "point": "upper_left",
+          "x_mm": -292.5,
+          "y_mm": 227.49999999999997,
+          "z_mm": 465.970506432463,
+          "Y_spectral": 5.477968286743291,
+          "Y_rgb": 5.202382359727238
+        },
+        {
+          "point": "lower_right",
+          "x_mm": 260.0,
+          "y_mm": -195.0,
+          "z_mm": 437.0834875401149,
+          "Y_spectral": 1.899864501354323,
+          "Y_rgb": 1.7399254471812693
+        }
+      ]
+    }
+  ]
+}

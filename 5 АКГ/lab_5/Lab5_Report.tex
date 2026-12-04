@@ -1,0 +1,160 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setotherlanguage{english}
+\IfFontExistsTF{DejaVu Serif}{\setmainfont{DejaVu Serif}}{\setmainfont{Times New Roman}}
+\IfFontExistsTF{DejaVu Sans}{\setsansfont{DejaVu Sans}}{\setsansfont{Arial}}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}}{\setmonofont{Consolas}}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,array,tabularx}
+\usepackage{geometry}
+\usepackage{caption}
+\geometry{left=28mm,right=18mm,top=20mm,bottom=20mm}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{results_lab5/}}
+\begin{document}
+\emergencystretch=2em
+\begin{titlepage}
+\centering
+{\small МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ\\РОССИЙСКОЙ ФЕДЕРАЦИИ\par}
+\vspace{.5cm}
+{\small Федеральное государственное автономное образовательное учреждение\\высшего образования\\«Национальный исследовательский университет ИТМО»\par}
+\vspace{.6cm}
+{\small Факультет программной инженерии и компьютерной техники\par}
+\vfill
+{\Large\bfseries ОТЧЁТ\par}
+\vspace{.25cm}
+{\large по лабораторной работе №5\par}
+\vspace{.25cm}
+{\large по дисциплине «Алгоритмы компьютерной графики»\par}
+\vspace{.25cm}
+{\large «Формирование изображения методом трассировки путей»\par}
+\vfill
+\begin{flushright}
+Выполнили студенты группы P3310\\
+Караганов Павел\\
+Шукаев Олег\\[.7cm]
+Проверил:\\
+Жданов Дмитрий Дмитриевич
+\end{flushright}
+\vfill
+Санкт-Петербург\\2026
+\end{titlepage}
+
+\section{Цель работы}
+Построить изображение методом обратной трассировки лучей и проверить прямое освещение, тени и зеркальное отражение.
+
+\section{Параметры сцены}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Сетка & $2+2+12+64=80$ треугольников (пол, стена, куб, многогранник).\\
+Камера & Радиус $6$ м, высота $2{,}8$ м, азимут $14^\circ$, цель $(0;0{,}78;0)$ м.\\
+Кадр & $600\times600$ пикселей, поле зрения $\theta=42^\circ$, сетка отсчётов $2\times2$.\\
+Лампа & $S=(-2{,}8;4{,}2;2{,}5)$ м, цель $A=(0;0{,}5;0)$ м, $I_0=65$ Вт/ср, $C_S=(1;1;1)$.\\
+Многогранник & Показатель Фонга $s=48$, вес блика $k_s=0{,}18$, зеркальный вес $m=0{,}35$.\\
+PNG & Точка белого $W=0{,}65$, гамма $\gamma=2{,}2$.\\
+\bottomrule
+\end{tabularx}
+
+В окне приложения можно менять параметры камеры, лампы, материала и вывода и сохранять результат в PNG.
+
+\section{Расчёт изображения}
+\subsection{Камера и пересечения}
+Пусть $O$ --- положение камеры, $F,R,U$ --- её базис, $N$ --- сторона кадра в пикселях, $q=\texttt{aa}$. Для пикселя $(x,y)$ и индексов отсчёта $s_x,s_y\in\{0,\ldots,q-1\}$ получаем
+\begin{align*}
+\delta_x &= \frac{s_x+0{,}5}{q}, & \delta_y &= \frac{s_y+0{,}5}{q},\\
+u &= \left(2\frac{x+\delta_x}{N}-1\right)\tan\frac{\theta}{2}, &
+v &= \left(1-2\frac{y+\delta_y}{N}\right)\tan\frac{\theta}{2},\\
+D &= \frac{F+uR+vU}{\lVert F+uR+vU\rVert}, & P &= O+tD.
+\end{align*}
+При $q=2$ получается $q^2=4$ луча. \texttt{embreex} передаёт треугольную сетку в Embree. BVH ускоряет поиск ближайшей грани. В запросе возвращаются расстояние \texttt{tfar} и индекс \texttt{primID}, по которому берутся нормаль и материал. Для промаха $\texttt{primID}=-1$.
+
+\subsection{Прямое освещение}
+В уравнении рендеринга $f_r$ задаёт отражение материала, $L_i$ --- входящий радианс, $[x]_+=\max(0,x)$:
+\[
+ L_o(P,\omega_o)=\underbrace{L_e(P,\omega_o)}_{0\text{ для граней сцены}}+
+ \int_{\Omega^+} f_r(P,\omega_i,\omega_o)L_i(P,\omega_i)
+ [n\cdot\omega_i]_+\,\mathrm d\omega_i.
+\]
+Для прямого света точечная лампа даёт вклад только в направлении $l$. Обозначим через $V$ видимость лампы по теневому лучу из $P+10^{-5}n$ ($1$ для свободного пути, $0$ для тени).
+\begin{align*}
+r &= \lVert S-P\rVert, & l &= \frac{S-P}{r}, & a &= \frac{A-S}{\lVert A-S\rVert},\\[2pt]
+E &= V\,I_0\,\frac{[a\cdot(-l)]_+[n\cdot l]_+}{r^2}.
+\end{align*}
+В $E$ первый косинус задаёт направленность лампы, второй --- наклон поверхности. Локальный радианс состоит из отклика Ламберта и блика Фонга:
+\begin{align*}
+r_l &= 2(n\cdot l)n-l, & \omega_o &= -D,\\
+L_{\mathrm{loc}} &= E\,C_S\odot\left(
+ \underbrace{\frac{k_d}{\pi}}_{\text{Ламберт}}+
+ \underbrace{k_s\frac{s+2}{2\pi}[r_l\cdot\omega_o]_+^s}_{\text{Фонг}}
+ \right).
+\end{align*}
+Здесь $\odot$ --- умножение по каналам RGB. У Фонга $k_s=0$ вне многогранника. Для пола используется шахматный узор с клеткой $1$ м:
+\[
+ k_d(P)=(0{,}64;0{,}64;0{,}64)\cdot
+ \begin{cases}
+ 0{,}56, & \lfloor P_x\rfloor+\lfloor P_z\rfloor\text{ чётно},\\
+ 1,      & \lfloor P_x\rfloor+\lfloor P_z\rfloor\text{ нечётно}.
+ \end{cases}
+\]
+
+\subsection{Зеркальное отражение}
+Луч из $P+10^{-5}n$ идёт в зеркальном направлении $D'$ до ближайшей точки $Q$:
+\begin{align*}
+D' &= D-2(D\cdot n)n,\\
+L &= (1-m_P)L_{\mathrm{loc}}(P,-D)+m_P L_{\mathrm{refl}},\\
+L_{\mathrm{refl}} &=
+ \begin{cases}
+ (1-m_Q)L_{\mathrm{loc}}(Q,-D'), & \text{при попадании},\\
+ 0, & \text{при промахе}.
+ \end{cases}
+\end{align*}
+Зеркальный вес $m$ задан для многогранника, у остальных материалов $m=0$. Путь строится от камеры к сцене. Модель учитывает прямой свет и один зеркальный переход.
+
+\subsection{Сглаживание и PNG}
+Усреднение выполняется в линейных значениях. Для каждого канала
+\[
+ \bar L=\frac{1}{q^2}\sum_{j=1}^{q^2} L_j,
+ \qquad
+ b=\operatorname{round}\!\left(255\,[\operatorname{clip}(\bar L/W,0,1)]^{1/\gamma}\right).
+\]
+
+\section{Результаты}
+Три кадра рассчитаны с \texttt{embreex} 4.4.0.post1 при $q=2$.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.32\linewidth]{scene.png}\hfill
+\includegraphics[width=.32\linewidth]{light_right.png}\hfill
+\includegraphics[width=.32\linewidth]{mirror.png}
+\caption{Слева основной кадр, в центре лампа при $S_x=+2{,}8$ м, справа зеркальный вес $m=1$.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Контрольные пиксели основного кадра. Начало координат в левом верхнем углу.}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Пиксель & Поверхность & Средний линейный RGB & RGB в PNG\\
+\midrule
+$(150,480)$ & Освещённый пол & $0{,}26252$ в каждом канале & $(169,169,169)$\\
+$(520,410)$ & Пол в тени & $(0,0,0)$ & $(0,0,0)$\\
+$(100,300)$ & Куб & $(0{,}54177;0{,}22464;0{,}05946)$ & $(235,157,86)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Для освещённого пикселя $(150,480)$ четыре луча попадают на одну тёмную клетку. Проверка одного отсчёта и среднего по четырём отсчётам:
+\begin{align*}
+L_1 &\approx \frac{0{,}64\cdot0{,}56\cdot65\cdot0{,}93829\cdot0{,}87329}
+ {\pi\cdot4{,}8094^2}=0{,}26269,\\
+\bar L &\approx \frac{0{,}26269+0{,}26246+0{,}26258+0{,}26235}{4}=0{,}26252,\\
+b &= \operatorname{round}\!\left(255(\bar L/0{,}65)^{1/2{,}2}\right)=169.
+\end{align*}
+Для пикселя $(520,410)$ при переносе лампы вправо $V$ меняется с $0$ на $1$ для всех четырёх отсчётов. Итоговый RGB меняется с $(0,0,0)$ на $(160,160,160)$.
+
+\section{Вывод}
+Расчёт освещённой клетки совпал со значением в PNG. Перенос лампы вывел контрольный пиксель из тени, а увеличение зеркального веса показало отражение пола на нижних гранях многогранника.
+\end{document}
